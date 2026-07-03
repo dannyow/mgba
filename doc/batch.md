@@ -34,7 +34,8 @@ ROM path, script, frame counts and exit code.
 ## Script environment
 
 Scripts see the same `emu`, `console` and `callbacks` API as mGBA's GUI
-scripting console, plus:
+scripting console (documented at
+[mgba.io/docs/scripting.html](https://mgba.io/docs/scripting.html)), plus:
 
 - `BATCH_FRAMES` — the frame budget.
 - `BATCH_ARTIFACTS` — the artifacts directory path (only when `-A` given);

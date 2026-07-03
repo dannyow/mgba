@@ -1,6 +1,14 @@
 mGBA
 ====
 
+> **This is a fork.** It extends [mgba-emu/mgba](https://github.com/mgba-emu/mgba)
+> with experiments in developer experience for GBA homebrew: a richer emulator-side
+> debug port (cycle counters now; tracing, profiling and assert channels planned)
+> aimed at automated testing and tooling that can drive the emulator end to end.
+> All changes live on the [`develop`](../../tree/develop) branch and are documented
+> in [doc/debug-port.md](doc/debug-port.md); `master` tracks upstream untouched.
+> Everything else — and all credit — belongs to upstream mGBA.
+
 mGBA is an emulator for running Game Boy Advance games. It aims to be faster and more accurate than many existing Game Boy Advance emulators, as well as adding features that other emulators lack. It also supports Game Boy and Game Boy Color games.
 
 Up-to-date news and downloads can be found at [mgba.io](https://mgba.io/).

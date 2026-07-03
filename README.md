@@ -6,7 +6,8 @@ mGBA
 > debug port (cycle counters now; tracing, profiling and assert channels planned)
 > aimed at automated testing and tooling that can drive the emulator end to end.
 > All changes live on the [`develop`](../../tree/develop) branch and are documented
-> in [doc/debug-port.md](doc/debug-port.md); `master` tracks upstream untouched.
+> in [doc/debug-port.md](doc/debug-port.md) and [doc/batch.md](doc/batch.md);
+> `master` tracks upstream untouched.
 > Everything else — and all credit — belongs to upstream mGBA.
 
 mGBA is an emulator for running Game Boy Advance games. It aims to be faster and more accurate than many existing Game Boy Advance emulators, as well as adding features that other emulators lack. It also supports Game Boy and Game Boy Color games.

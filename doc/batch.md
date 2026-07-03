@@ -22,6 +22,7 @@ Lua scripting support).
 | Code | Meaning |
 |------|---------|
 | 0    | script set `BATCH_EXIT = 0` (pass) — or no script was given and the budget elapsed |
+| 2    | the guest wrote the debug assert register (`debug-port.md`); a `BATCH_ASSERT code=N frame=N cycle=N` line reports the details. Reserve 2 for this — don't use it as a `BATCH_EXIT` value |
 | 1–123| script set `BATCH_EXIT` to that value (scenario failure codes) |
 | 124  | a script was given but never set `BATCH_EXIT` within the budget (timeout) |
 | 125  | infrastructure error: bad ROM, script load/run failure |

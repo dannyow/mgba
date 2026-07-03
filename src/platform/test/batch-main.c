@@ -28,6 +28,9 @@
 #include <mgba/core/core.h>
 #include <mgba/core/log.h>
 #include <mgba/core/scripting.h>
+#ifdef M_CORE_GBA
+#include <mgba/internal/gba/gba.h>
+#endif
 #include <mgba/script/context.h>
 #include <mgba/script/types.h>
 #include <mgba/internal/script/lua.h>
@@ -105,7 +108,10 @@ int main(int argc, char* argv[]) {
 	mCoreConfigSetDefaultIntValue(&core->config, "logLevel",
 	                              mLOG_FATAL | mLOG_ERROR | mLOG_WARN | mLOG_GAME_ERROR | mLOG_INFO);
 
-	struct mStandardLogger logger;
+	// Static like rom-test's: mStandardLoggerInit does not initialize the
+	// logFile/logToStdout fields, so stack garbage there calls through a
+	// junk VFile pointer the first time a log line passes the filter
+	static struct mStandardLogger logger;
 	mStandardLoggerInit(&logger);
 	mStandardLoggerConfig(&logger, &core->config);
 	mLogSetDefaultLogger(&logger.d);
@@ -145,9 +151,25 @@ int main(int argc, char* argv[]) {
 	mScriptContextTriggerCallback(&context, "start");
 	mScriptContextTriggerCallback(&context, "reset");
 
+#ifdef M_CORE_GBA
+	struct GBA* gba = core->platform(core) == mPLATFORM_GBA ? core->board : NULL;
+#endif
+
+
 	while (framesRun < batchOpts.frames && !_dispatchExiting) {
 		core->runFrame(core);
 		++framesRun;
+#ifdef M_CORE_GBA
+		// Guest assert (debug port write): hard stop before any callbacks
+		if (gba && gba->debugAsserted) {
+			printf("BATCH_ASSERT code=%u frame=%d cycle=%llu\n",
+			       gba->debugAssertCode, framesRun,
+			       (unsigned long long) gba->debugAssertCycles);
+			exitCode = 2;
+			sawExit = true;
+			break;
+		}
+#endif
 		mScriptContextTriggerCallback(&context, "frame");
 
 		struct mScriptValue* exitVal = lua->getGlobal(lua, "BATCH_EXIT");

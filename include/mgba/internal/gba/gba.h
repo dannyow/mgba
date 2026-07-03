@@ -125,6 +125,7 @@ struct GBA {
 	bool debug;
 	char debugString[0x100];
 	GBADebugFlags debugFlags;
+	uint64_t debugCycles;
 };
 
 struct GBACartridge {

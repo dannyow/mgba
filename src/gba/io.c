@@ -1044,6 +1044,27 @@ uint16_t GBAIORead(struct GBA* gba, uint32_t address) {
 	case REG_EXWAITCNT_HI:
 		address += REG_INTERNAL_EXWAITCNT_LO - REG_EXWAITCNT_LO;
 		break;
+	case REG_DEBUG_VERSION:
+	case REG_DEBUG_ID:
+		if (gba->debug) {
+			// 32-bit read at REG_DEBUG_VERSION yields 0x1DEB0001: a known
+			// constant that lets clients detect the extended debug port
+			return address == REG_DEBUG_ID ? 0x1DEB : 1;
+		}
+		// Fall through
+	case REG_DEBUG_CYCLES_LO:
+	case REG_DEBUG_CYCLES_ML:
+	case REG_DEBUG_CYCLES_MH:
+	case REG_DEBUG_CYCLES_HI:
+		if (gba->debug) {
+			// Reading the low halfword latches the full 64-bit count so
+			// the remaining halfwords can't tear against a running clock
+			if (address == REG_DEBUG_CYCLES_LO) {
+				gba->debugCycles = mTimingGlobalTime(&gba->timing);
+			}
+			return (gba->debugCycles >> (8 * (address - REG_DEBUG_CYCLES_LO))) & 0xFFFF;
+		}
+		// Fall through
 	case REG_DEBUG_ENABLE:
 		if (gba->debug) {
 			return 0x1DEA;

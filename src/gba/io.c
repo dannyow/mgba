@@ -608,6 +608,14 @@ void GBAIOWrite(struct GBA* gba, uint32_t address, uint16_t value) {
 	case REG_DEBUG_ENABLE:
 		gba->debug = value == 0xC0DE;
 		return;
+	case REG_DEBUG_ASSERT:
+		if (gba->debug) {
+			gba->debugAsserted = true;
+			gba->debugAssertCode = value;
+			gba->debugAssertCycles = mTimingGlobalTime(&gba->timing);
+			return;
+		}
+		// Fall through
 	case REG_DEBUG_FLAGS:
 		if (gba->debug) {
 			GBADebug(gba, value);

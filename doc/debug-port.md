@@ -57,6 +57,21 @@ Semantics:
   is enabled**. Disabled, they read as open bus, exactly like unpatched mGBA
   and real hardware.
 
+## Extension: assert register
+
+| Address     | Register        | Behavior |
+|-------------|-----------------|----------|
+| `0x4FFF808` | `DEBUG_ASSERT`  | write-only; writing any 16-bit code while the port is enabled records a failed assertion (code + exact cycle) |
+
+Software writes an assertion code here when an internal invariant breaks.
+The emulator latches the code and the cycle count of the write; the batch
+runner (see `batch.md`) then stops the run at the next frame boundary and
+exits with code 2, reporting `BATCH_ASSERT code=N frame=N cycle=N`. Writes
+while the port is disabled are ignored (logged as unused-I/O, like before);
+on real hardware the write is inert. Cycle stamps are exact for writes made
+by running software; writes injected from script context between frames
+carry the frame boundary's timing instead.
+
 ## Behavior on real hardware
 
 This page of addresses is unused I/O space on a real GBA: writes are
@@ -122,6 +137,5 @@ a whole session. Guest code is never obliged to read the high halfwords.
 
 Further registers in this page are planned in the same spirit, all gated
 behind the same handshake: an event/trace channel (cycle-stamped event IDs
-for structured tracing), profiling begin/end markers with label IDs, an
-assert channel, and checkpoint requests. This document is updated as they
-land.
+for structured tracing), profiling begin/end markers with label IDs, and
+checkpoint requests. This document is updated as they land.
